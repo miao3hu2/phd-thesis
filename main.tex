@@ -17,7 +17,28 @@
 \section{Introduction}
 \subsection{Tensor networks}
 
-Tensors are multi-dimensional arrays of numbers that generalize the concept of scalars, vectors, and matrices. More than mere arrays, they are the natural mathematical objects for describing multilinear relationships, and their components transform in a prescribed way under a change of basis. Examples range from the stress tensor in continuum mechanics, differential forms in differential geometry, to density operators in quantum many-body systems. 
+Tensors are multi-dimensional arrays of numbers that generalize the concept of scalars, vectors, and matrices. More than mere arrays, they are the natural mathematical objects for describing multilinear relationships, and their components transform in a prescribed way under a change of basis. Examples include the stress tensor in continuum mechanics, differential forms in differential geometry, and density operators in quantum many-body systems. Despite their different origins, these objects share a common mathematical structure. A tensor of \emph{order} $N$ is an element of the tensor product of $N$ vector spaces, i.e. 
+\begin{equation}
+    T \in V_1 \otimes V_2 \otimes \cdots \otimes V_N,
+\end{equation}
+where $V_i$ is a vector space of dimension $D_i$. Quantum physicists often work with complex tensors, so for simplicity, all tensors in this thesis are assumed to be complex, i.e.
+\begin{equation}
+    T \in \mathbb{C}^{D_1} \otimes \mathbb{C}^{D_2} \otimes \cdots \otimes \mathbb{C}^{D_N}.
+\end{equation}
+If a basis is chosen $\{e_1, \dots, e_{D_i}\}$ for each vector space $\mathbb{C}^{D_i}$, then a tensor can also be viewed as a multi-dimensional array of numbers, $\{T_{i_1 i_2 \cdots i_N}\}$, which connects to the original tensor via the following relation:
+\begin{equation}
+    T = \sum_{(i_1, \dots, i_N):=\mathbf{1}}^{(D_1, \dots, D_N)} T_{i_1 i_2 \cdots i_N} e_{i_1} \otimes e_{i_2} \otimes \cdots \otimes e_{i_N}.
+\end{equation}
+High order tensors can be constructed from low order tensors. One simple way to construct a high order tensor is to take the tensor product $\otimes$ of low order tensors, defined below:
+\begin{equation}
+    (T \otimes S)_{i_1 i_2 \cdots i_N j_1 j_2 \cdots j_M} = T_{i_1 i_2 \cdots i_N} S_{j_1 j_2 \cdots j_M}.
+\end{equation}
+If Another way to construct a high order tensor is to take the contraction $\times_k^l$ of low order tensors, defined below:
+\begin{equation}
+    (T \times_k^l S)_{i_1 i_2 \cdots \widehat{i_k} \cdots i_N j_1 j_2 \cdots \widehat{j_l} \cdots j_M} = \sum_{k=1}^{D} T_{i_1 i_2 \cdots \hat{i_k} \cdots i_N} S_{j_1 j_2 \cdots \hat{j_l} \cdots j_M}.
+\end{equation}
+
+Tensor also admits a graphical representation, known as the Penrose diagram, in which a tensor is represented by a shape (usually a circle or a box) with lines (or legs) emanating from it. Each leg corresponds to an index of the tensor, and the number of legs equals the order of the tensor. For example, a vector (order-1 tensor) is represented by a shape with one leg, while a matrix (order-2 tensor) is represented by a shape with two legs.
 
 (TODO: Some notations and definitions of tensors, tensor products, contractions, orders, penrose diagrams etc.)
 
@@ -49,6 +70,13 @@ Then it is an important question to understand, what are the tensors in the clos
 
 I may need to think about the question is the holographic rule really characterizes the expressive power of tensor networks? If so, the reason for me to study the entanglement entropy and multi-entropy of tensor networks stands. 
 
+The min-cut bound limits the entanglement of every state in a tensor network variety, so holographic entanglement, in which the bound is saturated, is the most the variety can realize. Saturation of the rank, i.e.\ of the R\'enyi-0 entropy, holds for generic states whenever the quantum max-flow equals the min-cut. Saturation of the von Neumann entropy additionally requires a flat entanglement spectrum and is attained only by special states, such as networks of perfect tensors, or approximately, up to $O(1)$ corrections, by random tensor networks at large bond dimension.
+
+The holographic entropy cone is the closure of the set of entropy vectors of states that saturate the min-cut bound, taken over all graphs and bond dimensions (i.e. different variety).
+
+The most effective representation of a state in a tensor network variety is the one that saturates the min-cut bound. That type of state is often known as a holographic state. 
+
+Finally say perfect tensor and random tensor networks are two important examples of holographic tensor networks. It leads to the next section. 
 
 \subsection{Random matrices and tensors}
 \subsection{Holography}
