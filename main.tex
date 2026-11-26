@@ -48,19 +48,26 @@ where $\widehat{i_k}$ and $\widehat{i_l}$ denote the omission of the indices $i_
 where $N$ is the order of tensor $T$. 
 
 In principle, the tensor product and the contraction suffice to describe any
-expression built from a collection of tensors. However, this description quickly becomes cumbersome in practice. For efficient representation, Penrose has introduced a graphical notation for tensors, which is now widely used in physics and mathematics \cite{penrose1971}. In this notation, tensors are drawn as nodes, indices as edges attached to them, and contractions as edges joining two nodes, see \cref{fig:penrose}. 
-\begin{figure}[h]
+expression built from a collection of tensors. However, this description quickly becomes cumbersome in practice. For efficient representation, Penrose introduced a graphical notation for tensors, which is now widely used in physics and mathematics \cite{penrose1971}. In this notation, tensors are drawn as nodes, indices as edges attached to them, and contractions as edges joining two nodes, see \cref{fig:penrose}. 
+
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.5\textwidth]{figures/penrose.pdf}
-    \caption{Penrose diagram for an order-3 tensor and an order-4 tensor obatined by a contracted product of two order-3 tensors.}
+    \includegraphics{figures/penrose.pdf}
+    \caption{Penrose diagram for an order-3 tensor $T$ and an order-1 tensor $\trace_{1, 2}(T)$ obtained by contracting a pair of edges.}
     \label{fig:penrose}
 \end{figure}
 
-(TODO: Some notations and definitions of tensors, tensor products, contractions, orders, penrose diagrams etc.)
+\noindent Accordingly, in this notation, the tensor product is represented by placing two nodes next to each other, while the contracted product is represented by connecting the corresponding edges of the two nodes, see \cref{fig:penrose2}.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{figures/penrose2.pdf}
+    \caption{Penrose diagram for the tensor product $T\otimes S$ and contracted product $T\times_1^1 S$ of an order-3 tensor $T$ with an order-4 tensor $S$.}
+    \label{fig:penrose2}
+\end{figure} 
 
-(TODO: Curse of dimensionality: The number of entries in a tensor grows exponentially with the order, making it challenging to store and manipulate tensors of high orders.)
+A difficulty that is not easy to see in the Penrose diagram is that for tensor $T \in (\mathbb{C}^D)^{\otimes N}$, which is represented by a single node with $N$ edges, it requires all $D^N$ of its entries $T_{i_1 \cdots i_N}$ to specify, since $\dim (\mathbb{C}^D)^{\otimes N} = D^N$. The memory required to store a tensor, and the cost of operating on it, therefore grow exponentially with its order. This phenomenon is known as the \emph{curse of dimensionality}, a term often used in a standard textbook for tensors \cite{hackbuschTensorSpacesNumerical2019}. Already for $D = 2$ and $N = 50$, a tensor has $2^{50} \approx 10^{15}$ entries, which in double precision occupy roughly $8$ petabytes of memory in a computer; for $N = 300$, the number of entries $2^{300} \approx 10^{90}$ exceeds the estimated number of atoms in the observable universe. Hence, the storage and manipulation of high order tensors are generally intractable, and the difficulty is not an artificial concern. For example, quantum many-body physics is an active research subject that people do work on quantum states $|\psi\rangle \in (\mathbb{C}^D)^{\otimes N}$ on a system of $N$ particles with $N$ very large.
 
-To circumvent the curse of dimensionality, tensor networks represent or approximate a high-order tensor by contracting a collection of low-order tensors. The contraction pattern is encoded by a graph, the \emph{network}, whose vertices carry the tensors and whose edges denote the indices that are summed over; the remaining open edges correspond to the indices of the original tensor.
+To circumvent the curse of dimensionality, tensor networks are introduced to represent or approximate a high-order tensor by contracting a collection of low-order tensors. The contraction pattern is encoded by a graph, the \emph{network}, whose vertices carry the tensors and whose edges denote the indices that are summed over; the remaining open edges correspond to the indices of the original tensor.
 
 One famous example of a tensor network is the matrix product state (MPS), also known as the tensor train in numerical analysis [cite].
 
