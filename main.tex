@@ -12,12 +12,16 @@
 \date{June 2027}
 
 \begin{document}
+
+\newcommand{\trace}{\mathrm{Tr}}
 \maketitle
 \tableofcontents
 \section{Introduction}
 \subsection{Tensor networks}
 
-Tensors are multi-dimensional arrays of numbers that generalize the concept of scalars, vectors, and matrices. More than mere arrays, they are the natural mathematical objects for describing multilinear relationships, and their components transform in a prescribed way under a change of basis. Examples include the stress tensor in continuum mechanics, differential forms in differential geometry, and density operators in quantum many-body systems. Despite their different origins, these objects share a common mathematical structure. A tensor of \emph{order} $N$ is an element of the tensor product of $N$ vector spaces, i.e. 
+Tensors are multi-dimensional arrays of numbers that generalize the concept of scalars, vectors, and matrices. More than mere arrays, they are the natural mathematical objects for describing multilinear relationships, and their components transform in a prescribed way under a change of basis. Examples include the stress tensor in continuum mechanics, differential forms in differential geometry, and density operators in quantum many-body systems. Despite their different origins, these objects share a common mathematical structure. 
+
+A tensor of \emph{order} $N$ is an element of the tensor product of $N$ vector spaces, i.e. 
 \begin{equation}
     T \in V_1 \otimes V_2 \otimes \cdots \otimes V_N,
 \end{equation}
@@ -31,14 +35,26 @@ If a basis is chosen $\{e_1, \dots, e_{D_i}\}$ for each vector space $\mathbb{C}
 \end{equation}
 High order tensors can be constructed from low order tensors. One simple way to construct a high order tensor is to take the tensor product $\otimes$ of low order tensors, defined below:
 \begin{equation}
-    (T \otimes S)_{i_1 i_2 \cdots i_N j_1 j_2 \cdots j_M} = T_{i_1 i_2 \cdots i_N} S_{j_1 j_2 \cdots j_M}.
+    (T \otimes S)_{i_1 i_2 \cdots i_N j_1 j_2 \cdots j_M} := T_{i_1 i_2 \cdots i_N} S_{j_1 j_2 \cdots j_M}.
 \end{equation}
-If Another way to construct a high order tensor is to take the contraction $\times_k^l$ of low order tensors, defined below:
+On the other hand, low order tensors can be obtained from high order tensors. A fundamental way to do this is through the contraction operation. Given a tensor with its $k$-th and $l$-th indices having the same dimension, one can contract the $k$-th and $l$-th indices of $T$ to obtain a new tensor of order reduced by 2, defined as follows:
 \begin{equation}
-    (T \times_k^l S)_{i_1 i_2 \cdots \widehat{i_k} \cdots i_N j_1 j_2 \cdots \widehat{j_l} \cdots j_M} = \sum_{k=1}^{D} T_{i_1 i_2 \cdots \hat{i_k} \cdots i_N} S_{j_1 j_2 \cdots \hat{j_l} \cdots j_M}.
+    (\trace_{k,l}(T))_{i_1 \cdots \widehat{i_k} \cdots \widehat{i_l} \cdots i_N} := \sum_{i_k=1}^{D} \sum_{i_l=1}^{D} \delta_{i_k i_l} T_{i_1 \cdots i_k \cdots i_l \cdots i_N}, \quad D_k = D_l = D,
 \end{equation}
+where $\widehat{i_k}$ and $\widehat{i_l}$ denote the omission of the indices $i_k$ and $i_l$, respectively. This operation is a generalization of the trace operation for matrices and can be extended to multiple contractions $\trace_{(k_1, l_1), (k_2, l_2), \dots}$ if there are multiple distinct pairs of indices with the same dimension. A generalization of the matrix multiplication is then obtained by combining the tensor product and contraction operation, which gives us the contracted product $\times_{(k_1, k_2, \dots)}^{(l_1, l_2, \dots)}$, defined as follows:
+\begin{equation}
+    T \times_{(k_1, k_2, \dots)}^{(l_1, l_2, \dots)} S := \trace_{(k_1, N+l_1), (k_2, N+l_2), \dots}(T \otimes S),
+\end{equation}
+where $N$ is the order of tensor $T$. 
 
-Tensor also admits a graphical representation, known as the Penrose diagram, in which a tensor is represented by a shape (usually a circle or a box) with lines (or legs) emanating from it. Each leg corresponds to an index of the tensor, and the number of legs equals the order of the tensor. For example, a vector (order-1 tensor) is represented by a shape with one leg, while a matrix (order-2 tensor) is represented by a shape with two legs.
+In principle, the tensor product and the contraction suffice to describe any
+expression built from a collection of tensors. However, this description quickly becomes cumbersome in practice. For efficient representation, Penrose has introduced a graphical notation for tensors, which is now widely used in physics and mathematics \cite{penrose1971}. In this notation, tensors are drawn as nodes, indices as edges attached to them, and contractions as edges joining two nodes, see \cref{fig:penrose}. 
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/penrose.pdf}
+    \caption{Penrose diagram for an order-3 tensor and an order-4 tensor obatined by a contracted product of two order-3 tensors.}
+    \label{fig:penrose}
+\end{figure}
 
 (TODO: Some notations and definitions of tensors, tensor products, contractions, orders, penrose diagrams etc.)
 
@@ -85,6 +101,10 @@ Finally say perfect tensor and random tensor networks are two important examples
 \section{Theorem and proof}
 
 \section{Applications to quantum information}
+
+
+\bibliographystyle{alphaurl}
+\bibliography{references}
 
 
 \end{document}
