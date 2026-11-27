@@ -19,7 +19,7 @@
 \section{Introduction}
 \subsection{Tensor networks}
 
-Tensors are multi-dimensional arrays of numbers that generalize the concept of scalars, vectors, and matrices. More than mere arrays, they are the natural mathematical objects for describing multilinear relationships, and their components transform in a prescribed way under a change of basis. Examples include the stress tensor in continuum mechanics, differential forms in differential geometry, and density operators in quantum many-body systems. Despite their different origins, these objects share a common mathematical structure. 
+Tensors are multi-dimensional arrays of numbers that generalize the concept of scalars, vectors, and matrices. More than mere arrays, they are the natural mathematical objects for describing multi-linear relationships, and their components transform in a prescribed way under a change of basis. Examples include the stress tensor in continuum mechanics, differential forms in differential geometry, and density operators in quantum many-body systems. Despite their different origins, these objects share a common mathematical structure. 
 
 A tensor of \emph{order} $N$ is an element of the tensor product of $N$ vector spaces, i.e. 
 \begin{equation}
@@ -47,8 +47,7 @@ where $\widehat{i_k}$ and $\widehat{i_l}$ denote the omission of the indices $i_
 \end{equation}
 where $N$ is the order of tensor $T$. 
 
-In principle, the tensor product and the contraction suffice to describe any
-expression built from a collection of tensors. However, this description quickly becomes cumbersome in practice. For efficient representation, Penrose introduced a graphical notation for tensors, which is now widely used in physics and mathematics \cite{penrose1971}. In this notation, tensors are drawn as nodes, indices as edges attached to them, and contractions as edges joining two nodes, see \cref{fig:penrose}. 
+In principle, the tensor product and the contraction suffice to describe any expression built from a collection of tensors. However, this description quickly becomes cumbersome in practice. For efficient representation, Penrose introduced a graphical notation for tensors, which is now widely used in physics and mathematics \cite{penrose1971}. In this notation, tensors are drawn as nodes, indices as edges attached to them, and contractions as edges joining two nodes, see \cref{fig:penrose}. 
 
 \begin{figure}[htbp]
     \centering
@@ -58,6 +57,7 @@ expression built from a collection of tensors. However, this description quickly
 \end{figure}
 
 \noindent Accordingly, in this notation, the tensor product is represented by placing two nodes next to each other, while the contracted product is represented by connecting the corresponding edges of the two nodes, see \cref{fig:penrose2}.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics{figures/penrose2.pdf}
@@ -65,11 +65,20 @@ expression built from a collection of tensors. However, this description quickly
     \label{fig:penrose2}
 \end{figure} 
 
-A difficulty that is not easy to see in the Penrose diagram is that for tensor $T \in (\mathbb{C}^D)^{\otimes N}$, which is represented by a single node with $N$ edges, it requires all $D^N$ of its entries $T_{i_1 \cdots i_N}$ to specify, since $\dim (\mathbb{C}^D)^{\otimes N} = D^N$. The memory required to store a tensor, and the cost of operating on it, therefore grow exponentially with its order. This phenomenon is known as the \emph{curse of dimensionality}, a term often used in a standard textbook for tensors \cite{hackbuschTensorSpacesNumerical2019}. Already for $D = 2$ and $N = 50$, a tensor has $2^{50} \approx 10^{15}$ entries, which in double precision occupy roughly $8$ petabytes of memory in a computer; for $N = 300$, the number of entries $2^{300} \approx 10^{90}$ exceeds the estimated number of atoms in the observable universe. Hence, the storage and manipulation of high order tensors are generally intractable, and the difficulty is not an artificial concern. For example, quantum many-body physics is an active research subject that people do work on quantum states $|\psi\rangle \in (\mathbb{C}^D)^{\otimes N}$ on a system of $N$ particles with $N$ very large.
+A difficulty that is not easy to see in Penrose diagram is that for tensor $T \in (\mathbb{C}^D)^{\otimes N}$, which is represented by a single node with $N$ edges, it requires all $D^N$ of its entries $T_{i_1 \cdots i_N}$ to specify, since $\dim (\mathbb{C}^D)^{\otimes N} = D^N$. The memory required to store a tensor, and the cost of operating on it, therefore grow exponentially with its order. This phenomenon is known as the \emph{curse of dimensionality}, a term often used in a standard textbook for tensors \cite{hackbuschTensorSpacesNumerical2019}. Already for $D = 2$ and $N = 50$, a tensor has $2^{50} \approx 10^{15}$ entries, which in double precision occupy roughly $8$ petabytes of memory in a computer; for $N = 300$, the number of entries $2^{300} \approx 10^{90}$ exceeds the estimated number of atoms in the observable universe. Hence, the storage and manipulation of high order tensors are generally intractable, and this difficulty is not an artificial concern. For example, quantum many-body physics is an active research subject that people do work on quantum states $|\psi\rangle \in (\mathbb{C}^D)^{\otimes N}$ on a system of $N$ particles with $N$ very large.
 
-To circumvent the curse of dimensionality, tensor networks are introduced to represent or approximate a high-order tensor by contracting a collection of low-order tensors. The contraction pattern is encoded by a graph, the \emph{network}, whose vertices carry the tensors and whose edges denote the indices that are summed over; the remaining open edges correspond to the indices of the original tensor.
+To circumvent the curse of dimensionality, a family of tensors, called \emph{tensor networks}, is introduced to represent, or sometimes approximate, general high order tensors. Tensors in this family are all constructed by contracted products of a collection of low order tensors, where the contraction pattern is encoded by a graph, the \emph{network}, in Penrose diagram. To make the definition more precise, suppose we have a (open) graph $G = (\mathcal{V}, \mathcal{E})$ and a set of integers $\mathbf{D}\in \mathbb{N}^{|\mathcal{E}|}$ (or $\mathbf{D} = (\mathbf{D}_b, \mathbf{D}_\partial)\in \mathbb{N}^{|\mathcal{E}_b\cup \mathcal{E}_\partial|}$ where edges $\mathcal{E}$ split into bulk edges $\mathcal{E}_b$ and boundary edges $\mathcal{E}_\partial$). Then, a tensor network with a contraction pattern given by $G$ in Penrose diagram and $D_e$ as the dimension of the vector space on each edge $e$ is an element in the following set:
+\begin{equation}
+    \mathcal{TNS}^G_{\mathbf{D}_b, \mathbf{D}_\partial} := \left\{T\in \mathbb{C}^{D_{\partial;1}}\otimes \cdots \otimes \mathbb{C}^{D_{\partial;|\mathcal{E}_{\partial}|}}: T=\trace_G(\textstyle{\bigotimes_{x\in \mathcal{V}}T_x})\text{ for some $T_x\in \bigotimes_{e \ni x}\mathbb{C}^{D_e}$}\right\},
+\end{equation} 
+where $\trace_G$ denotes the contraction operation represented by $G$ in Penrose diagram. One famous example of a tensor network family is the \emph{matrix product state} (MPS) \cite{perez-garciaMatrixProductState2006, ciracMatrixProductStates2021}, see \cref{fig:mps_order_N_OBC}, also known as the \emph{tensor train} in numerical analysis \cite{oseledetsTensorTrainDecomposition2011, holtzAlternatingLinearScheme2012}.
 
-One famous example of a tensor network is the matrix product state (MPS), also known as the tensor train in numerical analysis [cite].
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{figures/MPS_order_N_OBC.pdf}
+    \caption{A matrix product state (MPS) of order $N$}
+    \label{fig:mps_order_N_OBC}
+\end{figure}
 
 (TODO: introduce MPS, including the graphical representation, the algebraic variety it lives in. Compare the dimensions of this variety with the dimension of the ambient space of tensors. Compare the number of parameters in a tensor network representation with the number of entries in the original tensor.)
 
