@@ -6,6 +6,16 @@
 \usepackage{hyperref}
 \usepackage[nameinlink, capitalise, noabbrev]{cleveref}
 
+\usepackage{amsthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theorem*}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+%\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
 
 \title{Combinatorics and statistics of tensor networks}
 \author{Miao Hu}
@@ -65,13 +75,24 @@ In principle, the tensor product and the contraction suffice to describe any exp
     \label{fig:penrose2}
 \end{figure} 
 
-A difficulty that is not easy to see in Penrose diagram is that for tensor $T \in (\mathbb{C}^D)^{\otimes N}$, which is represented by a single node with $N$ edges, it requires all $D^N$ of its entries $T_{i_1 \cdots i_N}$ to specify, since $\dim (\mathbb{C}^D)^{\otimes N} = D^N$. The memory required to store a tensor, and the cost of operating on it, therefore grow exponentially with its order. This phenomenon is known as the \emph{curse of dimensionality}, a term often used in a standard textbook for tensors \cite{hackbuschTensorSpacesNumerical2019}. Already for $D = 2$ and $N = 50$, a tensor has $2^{50} \approx 10^{15}$ entries, which in double precision occupy roughly $8$ petabytes of memory in a computer; for $N = 300$, the number of entries $2^{300} \approx 10^{90}$ exceeds the estimated number of atoms in the observable universe. Hence, the storage and manipulation of high order tensors are generally intractable, and this difficulty is not an artificial concern. For example, quantum many-body physics is an active research subject that people do work on quantum states $|\psi\rangle \in (\mathbb{C}^D)^{\otimes N}$ on a system of $N$ particles with $N$ very large.
+A difficulty that is not easy to see in Penrose diagram is that for tensor $T \in (\mathbb{C}^d)^{\otimes N}$, which is represented by a single node with $N$ edges, it requires all $d^N$ of its entries $T_{i_1 \cdots i_N}$ to specify, since $\dim (\mathbb{C}^d)^{\otimes N} = d^N$. The memory required to store a tensor, and the cost of operating on it, therefore grow exponentially with its order. This phenomenon is known as the \emph{curse of dimensionality}, a term often used in a standard textbook for tensors \cite{hackbuschTensorSpacesNumerical2019}. Already for $d = 2$ and $N = 50$, a tensor has $2^{50} \approx 10^{15}$ entries, which in double precision occupy roughly $8$ petabytes of memory in a computer; for $N = 300$, the number of entries $2^{300} \approx 10^{90}$ exceeds the estimated number of atoms in the observable universe. Hence, the storage and manipulation of high order tensors are generally intractable, and this difficulty is not an artificial concern. For example, quantum many-body physics is an active research subject that people do work on quantum states $|\psi\rangle \in (\mathbb{C}^d)^{\otimes N}$ on a system of $N$ particles with $N$ very large.
 
 To circumvent the curse of dimensionality, a family of tensors, called \emph{tensor networks}, is introduced to represent, or sometimes approximate, general high order tensors. Tensors in this family are all constructed by contracted products of a collection of low order tensors, where the contraction pattern is encoded by a graph, the \emph{network}, in Penrose diagram. To make the definition more precise, suppose we have a (open) graph $G = (\mathcal{V}, \mathcal{E})$ and a set of integers $\mathbf{D}\in \mathbb{N}^{|\mathcal{E}|}$ (or $\mathbf{D} = (\mathbf{D}_b, \mathbf{D}_\partial)\in \mathbb{N}^{|\mathcal{E}_b\cup \mathcal{E}_\partial|}$ where edges $\mathcal{E}$ split into bulk edges $\mathcal{E}_b$ and boundary edges $\mathcal{E}_\partial$). Then, a tensor network with a contraction pattern given by $G$ in Penrose diagram and $D_e$ as the dimension of the vector space on each edge $e$ is an element in the following set:
 \begin{equation}
-    \mathcal{TNS}^G_{\mathbf{D}_b, \mathbf{D}_\partial} := \left\{T\in \mathbb{C}^{D_{\partial;1}}\otimes \cdots \otimes \mathbb{C}^{D_{\partial;|\mathcal{E}_{\partial}|}}: T=\trace_G(\textstyle{\bigotimes_{x\in \mathcal{V}}T_x})\text{ for some $T_x\in \bigotimes_{e \ni x}\mathbb{C}^{D_e}$}\right\},
+    \mathcal{TNS}_G({\mathbf{D}_b, \mathbf{D}_\partial}) := \left\{T\in \mathbb{C}^{D_{\partial;1}}\otimes \cdots \otimes \mathbb{C}^{D_{\partial;|\mathcal{E}_{\partial}|}}: T=\trace_G(\textstyle{\bigotimes_{x\in \mathcal{V}}T_x})\text{ for some $T_x\in \bigotimes_{e \ni x}\mathbb{C}^{D_e}$}\right\},
 \end{equation} 
-where $\trace_G$ denotes the contraction operation represented by $G$ in Penrose diagram. One famous example of a tensor network family is the \emph{matrix product state} (MPS) \cite{perez-garciaMatrixProductState2006, ciracMatrixProductStates2021}, see \cref{fig:mps_order_N_OBC}, also known as the \emph{tensor train} in numerical analysis \cite{oseledetsTensorTrainDecomposition2011, holtzAlternatingLinearScheme2012}.
+where $\trace_G$ denotes the contraction operation represented by $G$ in Penrose diagram. Clearly, by definition, the family of tensor networks is a subset of the space of all tensors at the same order and dimensions, i.e. 
+\begin{equation}
+    \mathcal{TNS}_G(\mathbf{D}_b, \mathbf{D}_\partial) \subseteq \mathcal{H}_{\mathbf{D}_\partial}:=\bigotimes_{e\in \mathcal{E}_\partial}\mathbb{C}^{D_e}.
+\end{equation}
+
+One famous example of a tensor network family is the \emph{matrix product state} (MPS) \cite{perez-garciaMatrixProductState2006, ciracMatrixProductStates2021}, also known as the \emph{tensor train} in numerical analysis \cite{oseledetsTensorTrainDecomposition2011, holtzAlternatingLinearScheme2012}, see \cref{fig:mps_order_N_OBC}. It is obtained by taking $G = P_N$, the path graph on $N$ vertices with one open edge attached to each vertex:
+\begin{equation}
+    \mathcal{MPS}(\mathbf{D}_b, \mathbf{D}_\partial)
+    := \mathcal{TNS}_{P_N}(\mathbf{D}_b, \mathbf{D}_\partial)
+    \subseteq \mathcal{H}_{\mathbf{D}_\partial}.
+\end{equation}
+Here the entries of $\mathbf{D}_b = (D_{b;1}, D_{b;2}, \dots, D_{b;N-1})$ are called the \emph{bond dimensions}, and those of $\mathbf{D}_\partial = (D_{\partial;1}, D_{\partial;2}, \dots, D_{\partial;N})$ the \emph{physical dimensions}.
 
 \begin{figure}[htbp]
     \centering
@@ -80,8 +101,9 @@ where $\trace_G$ denotes the contraction operation represented by $G$ in Penrose
     \label{fig:mps_order_N_OBC}
 \end{figure}
 
-(TODO: introduce MPS, including the graphical representation, the algebraic variety it lives in. Compare the dimensions of this variety with the dimension of the ambient space of tensors. Compare the number of parameters in a tensor network representation with the number of entries in the original tensor.)
+\noindent An MPS is specified by its $N$ local tensors, so the number of parameters needed to determine it is calculated from the number of entires for each local tensor. In the uniform case $D_{b;i} = \chi$ and $D_{\partial;i} = d$ for all $i$, this number is $(N-2)d\chi^2 + 2d\chi = \mathcal{O}(Nd\chi^2)$, linear in $N$, whereas a generic tensor in $\mathcal{H}_{\mathbf{D}_\partial} = (\mathbb{C}^d)^{\otimes N}$ requires $d^N$ parameters. Thus, MPS with small bond dimension avoid the curse of dimensionality, though it sacrifices the expressivity, as not every tensor can be represented by an MPS with small bond dimension.
 
+In fact, there is a nice characterization theorem. 
 (TODO: introduce a nice characterization theorem of MPS, Oseledets (2011, Theorem 2.1))
 
 Every tensor has an exact MPS representation. (TODO: how to construct it by successive SVDs, and emphasize that the bond dimension can be as large as the rank of the flattened tensor)
