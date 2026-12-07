@@ -105,7 +105,7 @@ Here the entries of $\mathbf{D}_b = (D_{b;1}, D_{b;2}, \dots, D_{b;N-1})$ are ca
 \noindent An MPS is specified by its $N$ local tensors, so the number of parameters needed to determine it is calculated from the number of entires for each local tensor. In the uniform case $D_{b;i} = \chi$ and $D_{\partial;i} = d$ for all $i$, this number is $(N-2)d\chi^2 + 2d\chi = \mathcal{O}(Nd\chi^2)$, linear in $N$, whereas a generic tensor in $\mathcal{H}_{\mathbf{D}_\partial} = (\mathbb{C}^d)^{\otimes N}$ requires $d^N$ parameters. Thus, MPS with small bond dimension avoid the curse of dimensionality, though it sacrifices the expressivity, as not every tensor can be represented by an MPS with small bond dimension.
 
 In fact, there is a nice theorem that characterizes the set of tensors that can be represented by an MPS.
-\begin{theorem}[\cite{oseledetsTensorTrainDecomposition2011}]
+\begin{theorem}
     \label{thm:mps characterization theorem}
     Let $T_{[k]}$ be the mode-$k$ flattening of a tensor $T\in \mathcal{H}_{\mathbf{D}_\partial}$, i.e. $T_{[k]}$ is the $(\prod_{i=1}^k D_{\partial;i}) \times (\prod_{j=k+1}^N D_{\partial;j})$ matrix obtained by grouping indices $(i_1, \dots, i_k)$ of $T$ as rows and $(i_{k+1}, \dots, i_{N})$ of $T$ as columns. Then
     \begin{equation}
@@ -113,9 +113,10 @@ In fact, there is a nice theorem that characterizes the set of tensors that can 
     \end{equation}
     In particular, the minimal bond dimensions of an MPS representation for $T$ are exactly $D_{b;k}=\rank\ T_{[k]}$. 
 \end{theorem}
-\noindent The idea behind theorem is that every tensor has an exact MPS representation that can be obtained by applying \emph{singular value decompositions} (SVDs) of $T_{[k]}$ for all $k$ successively. Starting from $k=1$, an SVD decomposes the matrix $T_{[1]}$ as follows:
+\noindent The idea behind the theorem is that every tensor has an exact MPS representation that can be obtained by applying \emph{singular value decompositions} (SVDs) of $T_{[k]}$ for all $k$ successively. Starting from $k=1$, an SVD decomposes the matrix $T_{[1]}$ as follows:
 \begin{equation}
-    T_{i_1; i_2, \dots, i_N} = \sum_{j_1=1}^{\rank\ T_{[1]}} U_{i_1; j_1}\Sigma_{j_1; j_1} V^{\dagger}_{j_1; i_2, \dots, i_N}\footnote{We use quantum physicists' notation for the self adjoint of a matrix.}
+    \label{eq:tt-svd}
+    T_{i_1; i_2, \dots, i_N} = \sum_{j_1=1}^{\rank\ T_{[1]}} U_{i_1; j_1}\Sigma_{j_1; j_1} V^{\dagger}_{j_1; i_2, \dots, i_N}\footnote{We use quantum physicists' notation for the conjugate transpose of a matrix.}
 \end{equation}
 Note that $\Sigma$ is diagonal and call $\Sigma_{j_1; j_1} V^{\dagger}_{j_1; i_2, \dots, i_N}$ a new tensor $T^{(1)}_{j_1; i_2, \dots, i_N}$. Then $T_{[1]}$ is factorized as a contracted product of two tensors below: 
 \begin{equation}
@@ -127,9 +128,37 @@ We can continue applying SVD to $T^{(1)}_{[2]}$, which gives us $U^{(1)}$ and $T
 \end{equation}
 which, from the expression, one can already tell that the right hand side of the above equation is an MPS. \cref{thm:mps characterization theorem} then amounts to claim that 
 \begin{equation}
-    \rank\ T_{[k]} = \rank\  T_{[2]}^{(k-1)},\quad \forall k=1, \dots, N-1 \text{ (assuming $T^{(0)}_{[2]}:= T_{[1]}$)}, 
+    \rank\  T_{[2]}^{(k-1)} = \rank\ T_{[k]},\quad \forall k=1, \dots, N-1 \text{ (assuming $T^{(0)}_{[2]}:= T_{[1]}$)}, 
 \end{equation}
 which one can check the proof in \cite{oseledetsTensorTrainDecomposition2011}. 
+
+According to \cref{thm:mps characterization theorem}, to have an exact MPS representation for a generic tensor $T\in\mathcal{H}_{\mathbf{D}_\partial}$, the bond dimensions $D_{b;k}$ must be at least $\min\{\prod_{i=1}^{k} D_{\partial;i}, \prod_{j=k+1}^{N} D_{\partial;j}\}$ for each $k=1, \dots, N-1$. In the uniform case, that is $D_{b;i} = \chi$ and $D_{\partial;i} = d$ for all $i$, to represent a generic tensor $T\in (\mathbb{C}^{d})^{\otimes N}$, the bond dimension $\chi$ must be at least $d^{\lfloor N/2 \rfloor}$. Hence, the number of parameters needed for an exact MPS representation of a generic tensor is of order $\mathcal{O}(Nd\chi^2) \approx \mathcal{O}(Nd^{N+1})$, where the exponential complexity in $N$ to specify a generic tensor comes back. Although every tensor has an exact MPS representation, to avoid the curse of dimensionality, one usually considers MPS with small bond dimensions, which can only approximate a generic tensor. 
+
+This raises the question of how well a given tensor can be approximated by an MPS with prescribed bond dimensions. Measuring the approximation error in the Frobenius norm\footnote{$\|T\|_F := \sqrt{\sum_{i_1,\dots,i_N} |T_{i_1,\dots,i_N}|^2}$.}, \cite[Theorem 2.2]{oseledetsTensorTrainDecomposition2011} tells us an upper bound for the approximation error of a tensor $T\in\mathcal{H}_{\mathbf{D}_\partial}$ by an MPS $\widehat{T}\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial)$ obtained by TT-SVD algorithm. That is, if $\widehat{T}$ is obtained from successive SVDs as in \cref{eq:tt-svd} with only leading singular values kepted in each step, then
+\begin{equation}
+    \label{eq:approximation error for tt-svd}
+    \|T - \widehat{T}\|_F \;\le\; \sqrt{\sum_{k=1}^{N-1} \epsilon_k^2}
+\end{equation}
+where $\epsilon_k^2 := \sum_{j>D_{b;k}} \sigma_j\bigl(T_{[k]}\bigr)^2$. In fact, TT-SVD is quasi-optimal and gives an approximation error that is at most a factor of $\sqrt{N-1}$ times that of the best possible approximation. To be more presice, let 
+\begin{equation}
+    \epsilon_{\mathrm{best}}(T) := \inf_{S\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial)} \|T-S\|_F .
+\end{equation}
+Then, the best approximation error of $T$ is bounded from below by the largest of the $\epsilon_k$,
+\begin{equation}
+    \epsilon_{\mathrm{best}}(T) \;\ge\; \max_{1\le k\le N-1} \epsilon_k .
+\end{equation}
+since the distance in Frobenius norm is preserved under the mode-$k$ flattening (can be quickly checked from definition) and, by Eckart-Young-Mirsky theorem \cite{eckartApproximationOneMatrix1936}, the distance from $T_{[k]}$ to any matrix of rank at most $D_{b;k}$ is at least $\epsilon_k$. That is, 
+\begin{equation}
+    \|T-S\|_F = \|T_{[k]}-S_{[k]}\|_F \geq \epsilon_k, \quad \forall S\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial),\ k=1,\dots,N-1.
+\end{equation}
+Thus, combined with \cref{eq:approximation error for tt-svd}, one has 
+\begin{equation}
+    \|T - \widehat{T}\|_F \;\le\; \sqrt{\sum_{k=1}^{N-1} \epsilon_k^2}
+    \;\le\; \sqrt{N-1}\,\epsilon_{\mathrm{best}}(T) ,
+\end{equation}
+which shows that TT-SVD is quasi-optimal.
+
+In particular, $T$ can be approximated efficiently by an MPS with small bond dimensions exactly when the singular values of all its unfoldings decay rapidly. In quantum many-body language, the Schmidt spectra across every bipartition of the chain must decay rapidly, which means the state carries little entanglement. This explains the success of MPS for ground states of one-dimensional gapped local Hamiltonians, which obey an area law for entanglement and can therefore be approximated to accuracy $\epsilon$ with bond dimension growing only polynomially in $N$ and $1/\epsilon$~\cite{verstraeteMatrixProductStates2006, hastingsAreaLawOnedimensional2007}. A generic tensor, by contrast, has slowly decaying singular values in its unfoldings and cannot be compressed in this way.
 
 Reducing the bond dimension is a common technique to make tensor network representations more efficient. (TODO: now discuss the importance of the bond dimension. Relate it to Schmidt rank, entanglement entropy, and the expressiveness of the tensor network.)
 
@@ -141,13 +170,31 @@ In fact, the entanglement area law holds for any networks from a simple argument
 
 (TODO: introduce the problems of loopy tensor networks. Non Zariski closedness, non-closedness of the set of tensors with bounded rank, the existence of border rank, and $\# P$ hardness in contraction.)
 
+(TODO: this is not the case for MPS)
+The estimation of the best approximation error reflects the fact that $\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial)$
+is closed. Indeed, by \eqref{eq:lower bound}, $\epsilon_{\mathrm{best}}(T)=0$ forces
+$\epsilon_k=0$ for all $k$, i.e.\ $T\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial)$:
+a tensor outside the set cannot be approximated arbitrarily well by MPS with the
+prescribed bond dimensions. More directly, by
+\cref{thm:mps characterization theorem}, $\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial)$
+is the common zero locus of all $(D_{b;k}+1)$-minors of the unfoldings $S_{[k]}$,
+$k=1,\dots,N-1$. As these minors are polynomials in the entries of $S$, the set is an
+algebraic variety~\cite{Kutschan2018,LandsbergQiYe2012}, i.e.\ it is closed in the
+\emph{Zariski topology}, whose closed sets are the common zero loci of families of
+polynomials~\cite{...}. Since polynomials are continuous, it is also closed in the
+Euclidean topology. Consequently, the infimum in \eqref{eq:best error} is in fact a
+minimum.\footnote{Since $0\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial)$, the
+minimization may be restricted to the compact set
+$\{S\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial) : \|T-S\|_F\le\|T\|_F\}$, on which
+$S\mapsto\|T-S\|_F$ attains its minimum.}
+
 Then it is an important question to understand, what are the tensors in the closure of the set of tensors that can be represented by a given tensor network? Several approaches have been taken to address this question. (TODO: tensor resources theory, quantum max-flow min-cut theorem, the algebraic geometry approach to tensor network varieties, and holographic entanglement entropy cone.)
 
 (TODO: Roughly introduce these approaches and then focus on the holographic entanglement entropy.)
 
 I may need to think about the question is the holographic rule really characterizes the expressive power of tensor networks? If so, the reason for me to study the entanglement entropy and multi-entropy of tensor networks stands. 
 
-The min-cut bound limits the entanglement of every state in a tensor network variety, so holographic entanglement, in which the bound is saturated, is the most the variety can realize. Saturation of the rank, i.e.\ of the R\'enyi-0 entropy, holds for generic states whenever the quantum max-flow equals the min-cut. Saturation of the von Neumann entropy additionally requires a flat entanglement spectrum and is attained only by special states, such as networks of perfect tensors, or approximately, up to $O(1)$ corrections, by random tensor networks at large bond dimension.
+The min-cut bound limits the entanglement of every state in a tensor network variety, so holographic entanglement, in which the bound is saturated, is the most the variety can realize. Saturation of the rank, i.e. of the R\'enyi-0 entropy, holds for generic states whenever the quantum max-flow equals the min-cut. Saturation of the von Neumann entropy additionally requires a flat entanglement spectrum and is attained only by special states, such as networks of perfect tensors, or approximately, up to $O(1)$ corrections, by random tensor networks at large bond dimension.
 
 The holographic entropy cone is the closure of the set of entropy vectors of states that saturate the min-cut bound, taken over all graphs and bond dimensions (i.e. different variety).
 
