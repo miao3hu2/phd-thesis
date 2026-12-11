@@ -134,37 +134,76 @@ which one can check the proof in \cite{oseledetsTensorTrainDecomposition2011}.
 
 According to \cref{thm:mps characterization theorem}, to have an exact MPS representation for a generic tensor $T\in\mathcal{H}_{\mathbf{D}_\partial}$, the bond dimensions $D_{b;k}$ must be at least $\min\{\prod_{i=1}^{k} D_{\partial;i}, \prod_{j=k+1}^{N} D_{\partial;j}\}$ for each $k=1, \dots, N-1$. In the uniform case, that is $D_{b;i} = \chi$ and $D_{\partial;i} = d$ for all $i$, to represent a generic tensor $T\in (\mathbb{C}^{d})^{\otimes N}$, the bond dimension $\chi$ must be at least $d^{\lfloor N/2 \rfloor}$. Hence, the number of parameters needed for an exact MPS representation of a generic tensor is of order $\mathcal{O}(Nd\chi^2) \approx \mathcal{O}(Nd^{N+1})$, where the exponential complexity in $N$ to specify a generic tensor comes back. Although every tensor has an exact MPS representation, to avoid the curse of dimensionality, one usually considers MPS with small bond dimensions, which can only approximate a generic tensor. 
 
-This raises the question of how well a given tensor can be approximated by an MPS with prescribed bond dimensions. Measuring the approximation error in the Frobenius norm\footnote{$\|T\|_F := \sqrt{\sum_{i_1,\dots,i_N} |T_{i_1,\dots,i_N}|^2}$.}, \cite[Theorem 2.2]{oseledetsTensorTrainDecomposition2011} tells us an upper bound for the approximation error of a tensor $T\in\mathcal{H}_{\mathbf{D}_\partial}$ by an MPS $\widehat{T}\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial)$ obtained by TT-SVD algorithm. That is, if $\widehat{T}$ is obtained from successive SVDs as in \cref{eq:tt-svd} with only leading singular values kepted in each step, then
+This raises the question of how well a given tensor can be approximated by an MPS with prescribed bond dimensions. Measuring the approximation error in the Frobenius norm\footnote{$\|T\|_F := \sqrt{\sum_{i_1,\dots,i_N} |T_{i_1,\dots,i_N}|^2}$.}, \cite[Theorem 2.2]{oseledetsTensorTrainDecomposition2011} tells us an upper bound for the approximation error of a tensor $T\in\mathcal{H}_{\mathbf{D}_\partial}$ by an MPS $\widehat{T}\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial)$ obtained by TT-SVD algorithm. That is, if $\widehat{T}$ is obtained from successive SVDs as in \cref{eq:tt-svd} with only leading singular values kept in each step, then
 \begin{equation}
     \label{eq:approximation error for tt-svd}
-    \|T - \widehat{T}\|_F \;\le\; \sqrt{\sum_{k=1}^{N-1} \epsilon_k^2}
+    \|T - \widehat{T}\|_F \;\le\; \sqrt{\sum_{k=1}^{N-1} \epsilon_k^2(D_{b;k})} ,
 \end{equation}
-where $\epsilon_k^2 := \sum_{j>D_{b;k}} \sigma_j\bigl(T_{[k]}\bigr)^2$. In fact, TT-SVD is quasi-optimal and gives an approximation error that is at most a factor of $\sqrt{N-1}$ times that of the best possible approximation. To be more presice, let 
+where $\epsilon_k^2(D_{b;k}) := \sum_{j>D_{b;k}} \sigma_j\bigl(T_{[k]}\bigr)^2$ and $\sigma_j(\cdot)$ is the $j$-th largest singular value. In fact, TT-SVD is quasi-optimal and gives an approximation error that is at most a factor of $\sqrt{N-1}$ times that of the best possible approximation. To be more precise, let 
 \begin{equation}
     \epsilon_{\mathrm{best}}(T) := \inf_{S\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial)} \|T-S\|_F .
 \end{equation}
-Then, the best approximation error of $T$ is bounded from below by the largest of the $\epsilon_k$,
+Then, the best approximation error of $T$ is bounded from below by the largest of the $\epsilon_k(D_{b;k})$,
 \begin{equation}
-    \epsilon_{\mathrm{best}}(T) \;\ge\; \max_{1\le k\le N-1} \epsilon_k .
+    \epsilon_{\mathrm{best}}(T) \;\ge\; \max_{1\le k\le N-1} \epsilon_k(D_{b;k}) .
 \end{equation}
-since the distance in Frobenius norm is preserved under the mode-$k$ flattening (can be quickly checked from definition) and, by Eckart-Young-Mirsky theorem \cite{eckartApproximationOneMatrix1936}, the distance from $T_{[k]}$ to any matrix of rank at most $D_{b;k}$ is at least $\epsilon_k$. That is, 
+since the distance in Frobenius norm is preserved under the mode-$k$ flattening (can be quickly checked from definition) and, by Eckart-Young-Mirsky theorem \cite{eckartApproximationOneMatrix1936}, the distance from $T_{[k]}$ to any matrix of rank at most $D_{b;k}$ is at least $\epsilon_k(D_{b;k})$. That is, 
 \begin{equation}
-    \|T-S\|_F = \|T_{[k]}-S_{[k]}\|_F \geq \epsilon_k, \quad \forall S\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial),\ k=1,\dots,N-1.
+    \|T-S\|_F = \|T_{[k]}-S_{[k]}\|_F \geq \epsilon_k(D_{b;k}), \quad \forall S\in\mathcal{MPS}(\mathbf{D}_b,\mathbf{D}_\partial),\ k=1,\dots,N-1.
 \end{equation}
 Thus, combined with \cref{eq:approximation error for tt-svd}, one has 
 \begin{equation}
-    \|T - \widehat{T}\|_F \;\le\; \sqrt{\sum_{k=1}^{N-1} \epsilon_k^2}
-    \;\le\; \sqrt{N-1}\,\epsilon_{\mathrm{best}}(T) ,
+    \|T - \widehat{T}\|_F \;\le\; \sqrt{\sum_{k=1}^{N-1} \epsilon_k^2(D_{b;k})}\;\le\; \sqrt{N-1}\,\epsilon_{\mathrm{best}}(T) ,
 \end{equation}
 which shows that TT-SVD is quasi-optimal.
 
-In particular, $T$ can be approximated efficiently by an MPS with small bond dimensions exactly when the singular values of all its unfoldings decay rapidly. In quantum many-body language, the Schmidt spectra across every bipartition of the chain must decay rapidly, which means the state carries little entanglement. This explains the success of MPS for ground states of one-dimensional gapped local Hamiltonians, which obey an area law for entanglement and can therefore be approximated to accuracy $\epsilon$ with bond dimension growing only polynomially in $N$ and $1/\epsilon$~\cite{verstraeteMatrixProductStates2006, hastingsAreaLawOnedimensional2007}. A generic tensor, by contrast, has slowly decaying singular values in its unfoldings and cannot be compressed in this way.
+In particular, \cref{eq:approximation error for tt-svd} shows that a tensor can be approximated efficiently by an MPS with small bond dimensions whenever the singular values of all of its flattenings decay rapidly. This is precisely the situation encountered for ground states of one-dimensional quantum systems with gapped Hamiltonians. To be more concrete, consider an open chain of $N$ sites with local dimension $d$ and a nearest-neighbor Hamiltonian $H = \sum_{i=1}^{N-1} h_{i,i+1}$ with $\|h_{i,i+1}\|_{\mathrm{op}} \le 1$~\footnote{Here $\|\cdot\|_{\mathrm{op}}$ denotes the operator norm and equals its largest absolute eigenvalue.}, having a unique normalized ground state $T \in (\mathbb{C}^d)^{\otimes N}$ separated from the rest of the spectrum by a gap $\Delta > 0$ independent of $N$. Hastings~\cite{hastingsAreaLawOnedimensional2007} showed that the discarded weight $\epsilon_k^2(\chi) = \sum_{j>\chi} \sigma_j\bigl(T_{[k]}\bigr)^2$ of the Schmidt spectra of $T$ across every flattening (or cut) satisfies
+\begin{equation}
+    \label{eq:hastings tail bound}
+    \epsilon_k^2(\chi) \le C \chi^{-1/\kappa} \quad \text{for all } 1 \le k < N, 
+\end{equation}
+where $\chi$ is the bond dimension, and $C$ and $\kappa = \mathcal{O}(\log d / \Delta)$ depend only on $d$ and $\Delta$, but not on the total number of sites $N$ or the cut index $k$.\footnote{This is \cite[Eq.~(29)]{hastingsAreaLawOnedimensional2007} in our notation, where the bond dimension is denoted $k' = \chi + 1$ and the local dimension $D = d$. The exponent is $\kappa = 6\xi \ln d$, where $\xi = \mathcal{O}(1/\Delta)$ is the length scale over which correlations in $T$ decay; the constant $C$ is exponentially large in $\xi$ but independent of $N$ and $k$.} Substituting into \cref{eq:approximation error for tt-svd}, the approximation \emph{square error} is at most $(N-1) C \chi^{-1/\kappa}$, which is below $\varepsilon$ as soon as $\chi \ge (C(N-1)/\varepsilon)^{\kappa}$. Hence $T$ can be approximated to accuracy $\varepsilon$ (in square error) by an MPS whose bond dimension grows only polynomially in $N/\varepsilon$, where the exponential complexity in $N$ for specifying a general tensor is avoided with a negligible cost of errors. 
 
-Reducing the bond dimension is a common technique to make tensor network representations more efficient. (TODO: now discuss the importance of the bond dimension. Relate it to Schmidt rank, entanglement entropy, and the expressiveness of the tensor network.)
+In the language of quantum many-body physics, the decay \cref{eq:hastings tail bound} is a strong form of the \emph{entanglement area law}, which states that the entanglement entropy of a region $A$ scales with the size of its boundary $|\partial A|$ rather than with its volume $|A|$. On an open chain of $N$ sites, this corresponds to a constant upper bound on the entanglement entropy of the region $A = \{1, \dots, k\}$ for every $k$ being independent of $N$ and $k$, as the boundary of $A$ is a single edge. More precisely, for any normalized order-$N$ tensor $T$, define the \emph{Rényi entanglement entropies} of the region $A = \{1, \dots, k\}$ as 
+\begin{equation}
+    S_\alpha(A) := \frac{1}{1-\alpha} \log \sum_j \sigma_j\bigl(T_{[k]}\bigr)^{2\alpha}, \qquad \alpha > 0,\ \alpha \ne 1,
+\end{equation}
+where we note that entanglement entropy comes into the name of the above quantity because the squared singular values of $T_{[k]}$ are also the eigenvalues of the reduced density matrix on $A$ when $T$ is interpreted as a quantum state. The (von Neumann) entanglement entropy is the limit $\alpha \to 1$ of the Rényi entanglement entropies, which is given by
+\begin{equation}
+    S(A) := -\sum_j \sigma_j\bigl(T_{[k]}\bigr)^2 \log \sigma_j\bigl(T_{[k]}\bigr)^2.
+\end{equation}
+These entropies can be bounded in terms of the discarded weight $\epsilon_k^2(\chi)$: 
+\begin{equation}
+    S_\alpha(A) \leq \frac{1}{1-\alpha} \log\!\left( 1 + 2\sum_{\chi \geq 1} \chi^{-\alpha} \epsilon_k^{2\alpha}(\chi) \right), \quad 0 < \alpha < 1,
+\end{equation}
+since $\chi \sigma_{2\chi+1}(T_{[k]})^2 \leq \chi \sigma_{2\chi}(T_{[k]})^{2} \leq \sum_{j=\chi+1}^{2\chi}\sigma_j(T_{[k]})^{2} \leq \epsilon_k^{2}(\chi)$. Then, for ground state $T$, \cref{eq:hastings tail bound} makes sure that the sum $\sum_{\chi \geq 1}\chi^{-\alpha}\epsilon_k^{2\alpha}(\chi)$ converges whenever $\alpha(1 + 1/\kappa) > 1$. That is,
+\begin{equation}
+    S_\alpha(A) \le \frac{1}{1-\alpha} \log\Bigl( 1 + 2 C^{\alpha}\, \frac{1+\gamma}{\gamma} \Bigr), \qquad \frac{\kappa}{1+\kappa} < \alpha < 1,
+\end{equation}
+where $\gamma = \alpha(1 + 1/\kappa) - 1 > 0$ and the bound is clearly independent of $N$ and $k$. A converse statement has also been established by Verstraete and Cirac~\cite{verstraeteMatrixProductStates2006}, where they showed that a bound on a Rényi entanglement entropy with $0 < \alpha < 1$ implies a power-law decay of the discarded weight from the following inequality:
+\begin{equation}\label{eq:verstraete cirac tail bound}
+    \epsilon_k^2(\chi) \le \left( \frac{(1-\alpha)\, e^{S_\alpha(A)}}{\chi} \right)^{(1-\alpha)/\alpha}.
+\end{equation}
+Hence, the power-law decay of the Schmidt spectra (with some exponent) is essentially equivalent to a bound on some Rényi entanglement entropies with $0 < \alpha < 1$, i.e. an area law for Rényi entanglement entropies.
 
-Take quantum information perspective, the characterization theorem of MPS is known as the entanglement area law (TODO: entanglement area law and many-body physics, and how MPS can efficiently represent ground states of gapped 1D systems.)
+In fact, the entanglement area law is believed to be a generic feature of ground states of gapped Hamiltonians in any dimension, although it has only been proved in special classes (cite). Tensor networks are natural ansatz for such states, because every tensor network state obeys an area law by construction, as a simple linear-algebra argument shows. Let $T$ be a normalized tensor given by the contraction of a tensor network with Penrose diagram $G$, and let $(A, \bar A)$ be a bipartition of vertices in $G$, i.e. a cut. Denote by $E(A, \bar A)$ the set of internal edges with one endpoint in $A$ another in $\bar A$, and by $T_{[A]}$ the flattening of $T$ whose rows are indexed by the open edges attached to $A$ and columns by those attached to $\bar A$. It is not hard to see that 
+\begin{equation}\label{eq:tn area law}
+    S_\alpha(A) \le \log \operatorname{rank} T_{[A]} \le \sum_{e \in E(A, \bar A)} \log D_{b;e} \qquad \text{for all } \alpha > 0,
+\end{equation}
+including the von Neumann entropy $S(A)$. Thus, for tensor networks with bounded bond dimension, the entanglement entropy is at most proportional to the number of bonds that must be cut to separate $A$ from $\bar A$.
 
-In fact, the entanglement area law holds for any networks from a simple argument on linear algebra. (TODO: discuss the entanglement area law for general tensor networks, such as PEPS)
+(TODO: introducing PEPS) For a projected entangled pair state (PEPS), which places one tensor per site of a lattice in
+two or more dimensions and connects neighbouring sites by bonds of dimension $\chi$,
+\cref{eq:tn area law} gives $S_\alpha(A) \le |\partial A| \log \chi$, where $|\partial A|$
+is the number of lattice bonds between $A$ and its complement; this is the area law in
+higher dimensions. Beyond one dimension, however, the analogue of the previous paragraph
+fails: there exist states obeying an area law for all R\'enyi entropies that admit no
+efficient tensor network description~\cite{geAreaLawsEfficient2016}, and, unlike for MPS,
+even contracting a given PEPS is \#P-hard in general~\cite{schuchComputationalComplexityPEPS2007}.
+A structural reason is the presence of loops. For tree tensor networks, the unfoldings
+associated with the edges are nested, as for MPS, and SVD-based truncation with additive
+errors as in \cref{eq:approximation error for tt-svd} remains available; for networks with
+loops such as PEPS, no such nested family exists.
 
 (TODO: adding loops in the network can increase the expressiveness of tensor networks at fixed bond dimension. Discuss the expressiveness of tensor networks with loops. For example, show that Tree(r) is contained in LoopyG(r), while as Tree(r) with r to infinity is equal to the whole space of tensors. Also LoopyG(r) is contained in Tree($r^{min-cut(G)}$).)
 
