@@ -87,7 +87,7 @@ where $\trace_G$ denotes the contraction operation represented by $G$ in Penrose
     \mathcal{TNS}_G(\mathbf{D}_b, \mathbf{D}_\partial) \subseteq \mathcal{H}_{\mathbf{D}_\partial}:=\bigotimes_{e\in \mathcal{E}_\partial}\mathbb{C}^{D_e}.
 \end{equation}
 
-One famous example of a tensor network family is the \emph{matrix product state} (MPS) \cite{perez-garciaMatrixProductState2006, ciracMatrixProductStates2021}, also known as the \emph{tensor train} in numerical analysis \cite{oseledetsTensorTrainDecomposition2011, holtzAlternatingLinearScheme2012}, see \cref{fig:mps_order_N_OBC}. It is obtained by taking $G = P_N$, the path graph on $N$ vertices with one open edge attached to each vertex:
+One famous example of a tensor network family is the \emph{matrix product state} (MPS) \cite{perez-garciaMatrixProductState2006, ciracMatrixProductStates2021}, also known as the \emph{tensor train} in numerical analysis \cite{oseledetsTensorTrainDecomposition2011, holtzAlternatingLinearScheme2012}, see \cref{fig:mps_order_N_OBC}. It is obtained by taking $G = P_N$, the path graph on $N$ vertices with one boundary edge attached to each vertex:
 \begin{equation}
     \mathcal{MPS}(\mathbf{D}_b, \mathbf{D}_\partial)
     := \mathcal{TNS}_{P_N}(\mathbf{D}_b, \mathbf{D}_\partial)
@@ -164,8 +164,9 @@ In particular, \cref{eq:approximation error for tt-svd} shows that a tensor can 
 \end{equation}
 where $\chi$ is the bond dimension, and $C$ and $\kappa = \mathcal{O}(\log d / \Delta)$ depend only on $d$ and $\Delta$, but not on the total number of sites $N$ or the cut index $k$.\footnote{This is \cite[Eq.~(29)]{hastingsAreaLawOnedimensional2007} in our notation, where the bond dimension is denoted $k' = \chi + 1$ and the local dimension $D = d$. The exponent is $\kappa = 6\xi \ln d$, where $\xi = \mathcal{O}(1/\Delta)$ is the length scale over which correlations in $T$ decay; the constant $C$ is exponentially large in $\xi$ but independent of $N$ and $k$.} Substituting into \cref{eq:approximation error for tt-svd}, the approximation \emph{square error} is at most $(N-1) C \chi^{-1/\kappa}$, which is below $\varepsilon$ as soon as $\chi \ge (C(N-1)/\varepsilon)^{\kappa}$. Hence $T$ can be approximated to accuracy $\varepsilon$ (in square error) by an MPS whose bond dimension grows only polynomially in $N/\varepsilon$, where the exponential complexity in $N$ for specifying a general tensor is avoided with a negligible cost of errors. 
 
-In the language of quantum many-body physics, the decay \cref{eq:hastings tail bound} is a strong form of the \emph{entanglement area law}, which states that the entanglement entropy of a region $A$ scales with the size of its boundary $|\partial A|$ rather than with its volume $|A|$. On an open chain of $N$ sites, this corresponds to a constant upper bound on the entanglement entropy of the region $A = \{1, \dots, k\}$ for every $k$ being independent of $N$ and $k$, as the boundary of $A$ is a single edge. More precisely, for any normalized order-$N$ tensor $T$, define the \emph{Rényi entanglement entropies} of the region $A = \{1, \dots, k\}$ as 
+In the language of quantum many-body physics, the decay \cref{eq:hastings tail bound} is a strong form of the \emph{entanglement area law}, which states that the entanglement entropy of a region $A$ scales with the size of its boundary $|\partial A|$ rather than with its volume $|A|$ \cite{eisertAreaLawsEntanglement2010}. On an open chain of $N$ sites, this corresponds to a constant upper bound on the entanglement entropy of the region $A = \{1, \dots, k\}$ for every $k$ being independent of $N$ and $k$, as the boundary of $A$ is a single edge. More precisely, for any normalized order-$N$ tensor $T$, define the \emph{Rényi entanglement entropies} of the region $A = \{1, \dots, k\}$ as 
 \begin{equation}
+    \label{eq:rényi entropy}
     S_\alpha(A) := \frac{1}{1-\alpha} \log \sum_j \sigma_j\bigl(T_{[k]}\bigr)^{2\alpha}, \qquad \alpha > 0,\ \alpha \ne 1,
 \end{equation}
 where we note that entanglement entropy comes into the name of the above quantity because the squared singular values of $T_{[k]}$ are also the eigenvalues of the reduced density matrix on $A$ when $T$ is interpreted as a quantum state. The (von Neumann) entanglement entropy is the limit $\alpha \to 1$ of the Rényi entanglement entropies, which is given by
@@ -181,29 +182,47 @@ since $\chi \sigma_{2\chi+1}(T_{[k]})^2 \leq \chi \sigma_{2\chi}(T_{[k]})^{2} \l
     S_\alpha(A) \le \frac{1}{1-\alpha} \log\Bigl( 1 + 2 C^{\alpha}\, \frac{1+\gamma}{\gamma} \Bigr), \qquad \frac{\kappa}{1+\kappa} < \alpha < 1,
 \end{equation}
 where $\gamma = \alpha(1 + 1/\kappa) - 1 > 0$ and the bound is clearly independent of $N$ and $k$. A converse statement has also been established by Verstraete and Cirac~\cite{verstraeteMatrixProductStates2006}, where they showed that a bound on a Rényi entanglement entropy with $0 < \alpha < 1$ implies a power-law decay of the discarded weight from the following inequality:
-\begin{equation}\label{eq:verstraete cirac tail bound}
+\begin{equation}
+    \label{eq:verstraete cirac tail bound}
     \epsilon_k^2(\chi) \le \left( \frac{(1-\alpha)\, e^{S_\alpha(A)}}{\chi} \right)^{(1-\alpha)/\alpha}.
 \end{equation}
 Hence, the power-law decay of the Schmidt spectra (with some exponent) is essentially equivalent to a bound on some Rényi entanglement entropies with $0 < \alpha < 1$, i.e. an area law for Rényi entanglement entropies.
 
-In fact, the entanglement area law is believed to be a generic feature of ground states of gapped Hamiltonians in any dimension, although it has only been proved in special classes (cite). Tensor networks are natural ansatz for such states, because every tensor network state obeys an area law by construction, as a simple linear-algebra argument shows. Let $T$ be a normalized tensor given by the contraction of a tensor network with Penrose diagram $G$, and let $(A, \bar A)$ be a bipartition of vertices in $G$, i.e. a cut. Denote by $E(A, \bar A)$ the set of internal edges with one endpoint in $A$ another in $\bar A$, and by $T_{[A]}$ the flattening of $T$ whose rows are indexed by the open edges attached to $A$ and columns by those attached to $\bar A$. It is not hard to see that 
-\begin{equation}\label{eq:tn area law}
-    S_\alpha(A) \le \log \operatorname{rank} T_{[A]} \le \sum_{e \in E(A, \bar A)} \log D_{b;e} \qquad \text{for all } \alpha > 0,
+In fact, the entanglement area law is believed to be a generic feature of ground states of gapped Hamiltonians in any dimension, although it has only been proved in special classes \cite{plenioEntropyEntanglementArea2005, vanacoleyenEntanglementRatesArea2013, anshuAreaLaw2d2022}. Tensor networks are natural ansatz for such states, since every tensor network state obeys an area law by construction. This can be shown by a simple linear-algebra argument. Let $T\in\mathcal{H}_{\mathbf{D}_{\partial}}$ be a normalized tensor given by the contraction of a tensor network with Penrose diagram $G$, and let $A\subseteq \mathcal{E}_\partial$ be a subset of boundary edges so that it naturally induces a flattening of the tensor $T_{[A]}\in \mathcal{H}_A\to\mathcal{H}_{\bar A}$, where $\mathcal{H}_A := \bigotimes_{e \in A} \mathbb{C}^{D_{\partial;e}}$. A bipartition $(\Gamma_A, \bar \Gamma_A)$ of the set of vertices in $G$ is said to be \emph{comparable} with the bipartition $(A, \bar A)$ of boundary edges if every boundary edge in $A$ is attached to a vertex in $\Gamma_A$ and every boundary edge in $\bar A$ is attached to a vertex in $\bar \Gamma_A$. In this case, the set of bulk edges with one endpoint in $\Gamma_A$ another in $\bar \Gamma_A$, denoted by $E(\Gamma_A, \bar \Gamma_A)$ is a cut in $G$ separating $A$ from $\bar A$. The map $T_{[A]}$ can then be regarded as a composition of a linear map from $\mathcal{H}_A$ to $\mathcal{H}_{E(\Gamma_A, \bar \Gamma_A)}:=\bigotimes_{e\in E(\Gamma_A, \bar \Gamma_A)}\mathbb{C}^{D_{b;e}}$ and another linear map from $\mathcal{H}_{E(\Gamma_A, \bar \Gamma_A)}$ to $\mathcal{H}_{\bar A}$ (see \cref{fig:tn_area_law}). Let the Rényi entanglement entropy of the region $A$ defined by \cref{eq:rényi entropy} with $T_{[k]}$ replaced by $T_{[A]}$. Then it is not hard to see that
+\begin{equation}
+    \label{eq:tn area law}
+    S_\alpha(A) \le \log \operatorname{rank} T_{[A]} \le \sum_{e \in E(\Gamma_A, \bar \Gamma_A)} \log D_{b;e},
 \end{equation}
-including the von Neumann entropy $S(A)$. Thus, for tensor networks with bounded bond dimension, the entanglement entropy is at most proportional to the number of bonds that must be cut to separate $A$ from $\bar A$.
+for all $(\Gamma_A, \bar \Gamma_A)$ compatible with $(A, \bar A)$ and $\alpha > 0$. Thus, for tensor networks with bounded bond dimension, the entanglement entropy is at most proportional to a weighted sum of bulk edges that must be cut to separate $A$ from $\bar A$ in the network $G$.
 
-(TODO: introducing PEPS) For a projected entangled pair state (PEPS), which places one tensor per site of a lattice in
-two or more dimensions and connects neighbouring sites by bonds of dimension $\chi$,
-\cref{eq:tn area law} gives $S_\alpha(A) \le |\partial A| \log \chi$, where $|\partial A|$
-is the number of lattice bonds between $A$ and its complement; this is the area law in
-higher dimensions. Beyond one dimension, however, the analogue of the previous paragraph
-fails: there exist states obeying an area law for all R\'enyi entropies that admit no
-efficient tensor network description~\cite{geAreaLawsEfficient2016}, and, unlike for MPS,
-even contracting a given PEPS is \#P-hard in general~\cite{schuchComputationalComplexityPEPS2007}.
-A structural reason is the presence of loops. For tree tensor networks, the unfoldings
-associated with the edges are nested, as for MPS, and SVD-based truncation with additive
-errors as in \cref{eq:approximation error for tt-svd} remains available; for networks with
-loops such as PEPS, no such nested family exists.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{figures/tn_area_law.pdf}
+    \caption{A tensor network with Penrose diagram $G$ and a bipartition $(\Gamma_A, \bar \Gamma_A)$ of the vertices in $G$ that is compatible with the bipartition $(A, \bar A)$ of boundary edges. The set of bulk edges $E(\Gamma_A, \bar \Gamma_A)$ is a cut in $G$ separating $A$ from $\bar A$.}
+    \label{fig:tn_area_law}
+\end{figure}
+
+The entanglement area law is more evident in another famous family of tensor networks, the projected entangled pair state (PEPS) \cite{verstraeteRenormalizationAlgorithmsQuantumMany2004, ciracMatrixProductStates2021} (see \cref{fig:peps}), used for representing some states of many-body systems on 2D lattices. A PEPS is a tensor network with a Penrose diagram that is the lattice itself, and we write
+\begin{equation}
+    \mathcal{PEPS}(\mathbf{D}_b, \mathbf{D}_\partial) := \mathcal{TNS}_{P_{L_1} \times P_{L_2}}(\mathbf{D}_b, \mathbf{D}_\partial) \subseteq \mathcal{H}_{\mathbf{D}_\partial},
+\end{equation}
+for the family of PEPS of order $N=L_1 \times L_2$ on an $L_1 \times L_2$ rectangular lattice. In the uniform case, $D_{b;e} = \chi$ and $D_{\partial;e} = d$ for all edges $e$, from \cref{eq:tn area law}, it is not hard to see the area law is casted in the following form
+\begin{equation}
+    \label{eq:peps area law}
+    S_\alpha(A) \le |\partial A| \log \chi \qquad \text{for all } \alpha > 0,
+\end{equation}
+where $\partial A$ is the boundary of $A$ and corresponds to the set of edges in $E(\Gamma_A, \bar \Gamma_A)$, where $\Gamma_A$ is uniquely determined by $A$ in the network.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/PEPS.pdf}
+    \caption{A projected entangled pair state (PEPS) on a 2D lattice.}
+    \label{fig:peps}
+\end{figure}
+
+Compared with MPS, PEPS are more expressive, in the sense that suppose both MPS and PEPS have the same bond dimension $\chi$ and the same physical dimension $d$ with the same number of sites $N$, the family of MPS is a strict subset of the family of PEPS. This can be observed from the reason that MPS is a PEPS with the bond dimension $\chi$ for the edges on a spanning tree of the rectangular lattice and bond dimension $1$ for the edges not on the spanning tree. Though MPS can approximate any tensor, for those tensors that satisfy the area law as in \cref{eq:peps area law}, the bond dimension $\chi$ of an MPS representation must grow way much faster than that of a PEPS as the system size increases. Hence, adding loops in the network can increase the expressiveness of tensor networks at fixed bond dimension.
+
+However, the presence of loops in the network also makes PEPS more difficult to analyze and manipulate. For example, it is known that contracting a given PEPS is \#P-hard in general~\cite{schuchComputationalComplexityProjected2007}, while contracting an MPS can be done efficiently.
 
 (TODO: adding loops in the network can increase the expressiveness of tensor networks at fixed bond dimension. Discuss the expressiveness of tensor networks with loops. For example, show that Tree(r) is contained in LoopyG(r), while as Tree(r) with r to infinity is equal to the whole space of tensors. Also LoopyG(r) is contained in Tree($r^{min-cut(G)}$).)
 
